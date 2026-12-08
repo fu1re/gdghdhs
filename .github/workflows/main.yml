@@ -1,0 +1,29 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o project.zip -d mod
+          test -f mod/src/main/java/com/settings1/Settings1Mod.java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
+      - name: Build
+        run: |
+          gradle build
+          ls -l build/libs
+        working-directory: mod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settings_1-jar
+          path: mod/build/libs/*.jar
